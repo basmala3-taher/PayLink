@@ -1,3 +1,29 @@
+# PayLink – Requirements
+
+## 1. Problem Summary
+
+PayLink is a bill-payment and digital wallet backend system that allows customers in Egypt to pay their utility bills, including electricity, water, mobile, and internet bills, using their digital wallets.
+
+The system also supports payments through agents, who can complete transactions on behalf of customers.
+
+PayLink aims to provide a reliable and secure payment process by managing customer wallets, checking bill details, calculating service fees, processing payments through different billers, and tracking payment statuses.
+
+The system must handle different biller integration methods, prevent duplicate payments, maintain accurate wallet balances, and manage failed or delayed transactions. It also provides notifications to customers and maintains records of financial operations for auditing and reconciliation.
+
+## 2. Stakeholders
+
+| Stakeholder | Description |
+|---|---|
+| Customer | Registers, manages a wallet, views bills, and makes bill payments. |
+| Agent | Adds cash to customer wallets and makes payments on behalf of customers. |
+| Admin | Manages billers, services, fees, limits, and system settings. |
+| Support Employee | Searches for payments, handles customer issues, and manages account-related problems. |
+| Biller Companies | Provide bill information and process bill payments. |
+| PayLink Company | Owns, operates, and maintains the PayLink platform. |
+
+
+
+
 # PayLink – User Stories
 
 ## US-01: Customer Registration
