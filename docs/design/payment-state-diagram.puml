@@ -1,0 +1,21 @@
+@startuml
+
+[*] --> Initiated
+
+Initiated --> FundsHeld : Fraud checks pass\nand sufficient funds
+Initiated --> Rejected : Fraud fails or\ninsufficient funds
+
+FundsHeld --> SentToBiller : Request sent
+
+SentToBiller --> Completed : Biller confirms
+SentToBiller --> Failed : Biller refuses
+SentToBiller --> Unknown : Timeout
+
+Unknown --> Completed : Later biller confirmation
+Unknown --> Failed : Later refusal or\nreconciliation finds no payment
+
+Completed --> [*]
+Rejected --> [*]
+Failed --> [*]
+
+@enduml
