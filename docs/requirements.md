@@ -501,3 +501,25 @@ The system must maintain a complete audit record for 100% of money movements.
 - Every money movement must generate an audit record.
 - Each audit record must include who performed the operation, when it occurred, and why it was performed.
 - Audit records must be available for authorized review.
+
+### NFR-03: Secure Access Control
+**Priority:** Must
+
+The system must protect customer and financial data by ensuring that users can only access features and information permitted by their assigned roles.
+
+**Acceptance Criteria:**
+- Customers must only be able to access their own accounts, wallets, and payment history.
+- Agents must only access the functions and information required to perform their assigned operations.
+- Administrative functions must only be accessible to authorized admins.
+- The system must reject unauthorized access attempts.
+
+### NFR-04: Payment Response Time
+**Priority:** Should
+
+The system must process payment requests and provide timely responses to users under normal operating conditions.
+
+**Acceptance Criteria:**
+- The system must respond to a payment request within 3 seconds, excluding delays caused by external biller services.
+- The system must display the current payment status to the customer.
+- The system must remain responsive when multiple customers submit payment requests simultaneously.
+  
