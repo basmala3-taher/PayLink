@@ -219,3 +219,26 @@ As a customer, I want to view the available billers and the input fields require
 - Given a customer who selects a specific biller or service.
 - When the customer opens its payment details.
 - Then the system displays the input fields required by that biller or service.
+
+
+## 3. Non-Functional Requirements (NFRs)
+
+### NFR-01: Wallet Balance Consistency
+**Priority:** Must
+
+The system must prevent negative wallet balances and duplicate charges, even when multiple payment requests are processed concurrently.
+
+**Acceptance Criteria:**
+- The system must ensure that concurrent payment requests cannot cause the wallet balance to become negative.
+- Duplicate payment requests must not result in duplicate financial deductions.
+- All wallet balance updates must remain consistent.
+
+### NFR-02: Financial Auditability
+**Priority:** Must
+
+The system must maintain a complete audit record for 100% of money movements.
+
+**Acceptance Criteria:**
+- Every money movement must generate an audit record.
+- Each audit record must include who performed the operation, when it occurred, and why it was performed.
+- Audit records must be available for authorized review.
