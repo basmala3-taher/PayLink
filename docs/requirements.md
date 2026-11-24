@@ -587,6 +587,239 @@ As a customer, I want to view the available billers and the input fields require
 ---
 
 
+
+
+
+
+## P4-US-01: Payment Status Notifications
+**Requirement:** FR-22  
+**Priority:** Must
+
+**User Story:**  
+As a customer, I want to receive SMS and push notifications when my payment is completed or fails, so that I know the outcome of my payment.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Successful Payment Notification**
+- Given that a customer's payment is being processed.
+- When the payment status changes to Completed.
+- Then the system sends both an SMS and a push notification to the customer.
+
+**Scenario 2: Failed Payment Notification**
+- Given that a customer's payment is being processed.
+- When the payment status changes to Failed.
+- Then the system sends both an SMS and a push notification informing the customer about the failure.
+
+---
+
+## P4-US-02: Retry Failed Notifications
+**Requirement:** FR-23  
+**Priority:** Should
+
+**User Story:**  
+As a system administrator, I want the system to retry failed notifications automatically, so that temporary delivery failures do not prevent customers from receiving payment updates.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Notification Retry**
+- Given that a notification delivery attempt fails.
+- When the system detects the delivery failure.
+- Then the system retries sending the notification up to three additional times.
+
+**Scenario 2: All Retry Attempts Fail**
+- Given that the initial delivery attempt and all three retry attempts have failed.
+- When the final retry attempt fails.
+- Then the system marks the notification as Undelivered.
+
+**Scenario 3: Successful Retry**
+- Given that a notification delivery attempt has failed.
+- When a subsequent retry succeeds.
+- Then the system marks the notification as Delivered and stops further retries.
+
+---
+
+## P4-US-03: Update Payment Fees
+**Requirement:** FR-24  
+**Priority:** Should
+
+**User Story:**  
+As an admin, I want to update payment fee values without redeploying the application, so that I can adjust fees when needed.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Successfully Update Fees**
+- Given that an authorized admin wants to change payment fees.
+- When the admin submits valid new fee values.
+- Then the system saves the updated values without requiring application redeployment.
+
+**Scenario 2: Invalid Fee Values**
+- Given that an admin submits invalid fee values.
+- When the admin attempts to save the changes.
+- Then the system rejects the values and displays a validation error.
+
+---
+
+## P4-US-04: Update Payment Limits
+**Requirement:** FR-24  
+**Priority:** Should
+
+**User Story:**  
+As an admin, I want to update payment limit values without redeploying the application, so that I can adjust transaction restrictions when needed.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Successfully Update Limits**
+- Given that an authorized admin wants to change payment limits.
+- When the admin submits valid new limit values.
+- Then the system saves the updated values without requiring application redeployment.
+
+**Scenario 2: Invalid Limit Values**
+- Given that an admin submits invalid payment limit values.
+- When the admin attempts to save the changes.
+- Then the system rejects the values and displays a validation error.
+
+---
+
+## P4-US-05: Record Money Movements in the Audit Log
+**Requirement:** FR-25  
+**Priority:** Must
+
+**User Story:**  
+As an auditor, I want every money movement to be recorded in an audit log, so that financial activities can be traced and reviewed.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Record a Money Movement**
+- Given that a money movement occurs in the system.
+- When the operation is successfully processed.
+- Then the system records the money movement details in the audit log.
+
+**Scenario 2: Review Money Movement Records**
+- Given that money movement records exist in the audit log.
+- When an authorized user reviews the audit log.
+- Then the system displays the recorded transaction details.
+
+---
+
+## P4-US-06: Record Administrative Actions in the Audit Log
+**Requirement:** FR-25  
+**Priority:** Must
+
+**User Story:**  
+As an auditor, I want every administrative action to be recorded in an audit log, so that changes made by administrators can be tracked.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Record an Administrative Action**
+- Given that an admin performs an action in the system.
+- When the action is successfully executed.
+- Then the system records the action details and the responsible admin in the audit log.
+
+**Scenario 2: Review Administrative Actions**
+- Given that administrative action records exist in the audit log.
+- When an authorized user reviews the audit log.
+- Then the system displays the recorded administrative actions.
+
+---
+
+## P4-US-07: Generate Daily Reconciliation Reports
+**Requirement:** FR-26  
+**Priority:** Should
+
+**User Story:**  
+As a finance administrator, I want the system to generate a daily reconciliation report from a settlement file, so that I can identify differences between settlement records and system payments.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Generate Reconciliation Report**
+- Given that a valid settlement file is available.
+- When the daily reconciliation process runs.
+- Then the system compares the settlement records with the corresponding payment records.
+
+**Scenario 2: Identify Discrepancies**
+- Given that differences exist between settlement records and system payment records.
+- When the reconciliation report is generated.
+- Then the report includes the identified discrepancies.
+
+**Scenario 3: Successful Reconciliation**
+- Given that all settlement records match the corresponding payment records.
+- When the reconciliation report is generated.
+- Then the report indicates that the records are reconciled.
+
+---
+
+## P4-US-08: Request a Refund
+**Requirement:** FR-27  
+**Priority:** Could
+
+**User Story:**  
+As a customer, I want to request a refund for a completed payment, so that I can ask for my money back when needed.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Submit a Refund Request**
+- Given that a payment has been completed.
+- When the customer submits a refund request for that payment.
+- Then the system creates a refund request with a Pending status.
+
+**Scenario 2: Request Refund for an Ineligible Payment**
+- Given that a payment has not been completed.
+- When the customer attempts to request a refund.
+- Then the system rejects the refund request.
+
+---
+
+## P4-US-09: Review and Approve Refund Requests
+**Requirement:** FR-27  
+**Priority:** Could
+
+**User Story:**  
+As a support employee, I want to review and approve or reject customer refund requests, so that refunds are processed only after support approval.
+
+**Acceptance Criteria:**
+
+**Scenario 1: Approve a Refund Request**
+- Given that a refund request is Pending.
+- When a support employee approves the request.
+- Then the system updates its status to Approved and initiates the refund process.
+
+**Scenario 2: Reject a Refund Request**
+- Given that a refund request is Pending.
+- When a support employee rejects the request.
+- Then the system updates its status to Rejected and does not process the refund.
+
+---
+
+## P4-US-10: View Daily Payment and Financial Totals
+**Requirement:** FR-28  
+**Priority:** Could
+
+**User Story:**  
+As an admin, I want to view daily payment and financial totals, so that I can monitor the system's daily financial performance.
+
+**Acceptance Criteria:**
+
+**Scenario 1: View Total Payments**
+- Given that payment records are available for a specific day.
+- When the admin opens the daily totals report.
+- Then the system displays the total number of payments for that day.
+
+**Scenario 2: View Fees and Commissions**
+- Given that financial records are available for a specific day.
+- When the admin opens the daily totals report.
+- Then the system displays the total fees earned and commissions paid.
+
+**Scenario 3: View Failures per Biller**
+- Given that failed payment records exist for different billers.
+- When the admin opens the daily totals report.
+- Then the system displays the number of failed payments for each biller.
+
+---
+
+
+
+
+
 ## 3. Non-Functional Requirements (NFRs)
 
 ### NFR-01: Wallet Balance Consistency
@@ -630,3 +863,16 @@ The system must ensure that failures or timeouts from one biller do not interrup
 - A biller timeout must not cause the system to incorrectly mark a payment as Completed or Failed.
 - Payments with unknown outcomes must remain in the Unknown state until their results are confirmed.
 - The system must continue accepting valid asynchronous callbacks to update payment statuses.
+
+
+
+
+### P4-NFR-07: Auditability
+The system shall record 100% of money movements in the audit log. Each audit record must include who performed the operation, when it occurred, and why the operation was performed.
+
+**Measurement:** 100% of money movements must have a corresponding audit record.
+
+### P4-NFR-08: Financial Correctness
+The system shall prevent double charges and negative wallet balances during concurrent payment requests and duplicate request processing.
+
+**Measurement:** Zero double charges and zero negative wallet balances in concurrency and duplicate-request tests.
