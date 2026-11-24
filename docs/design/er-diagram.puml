@@ -1,0 +1,264 @@
+
+@startuml PayLink_ERD
+
+hide circle
+skinparam linetype ortho
+skinparam entity {
+    BackgroundColor White
+    BorderColor #444444
+}
+
+' =========================
+' 1. USERS AND WALLETS
+' =========================
+
+entity Customer {
+    * CustomerID : INT <<PK>>
+    --
+    Name : NVARCHAR(100)
+    Phone : VARCHAR(20)
+    VerificationLevel : VARCHAR(20)
+    Blocked : BIT
+}
+
+entity Agent {
+    * AgentID : INT <<PK>>
+    --
+    TerminalID : VARCHAR(50)
+    Name : NVARCHAR(100)
+    Phone : VARCHAR(20)
+    Active : BIT
+}
+
+entity Wallet {
+    * WalletID : INT <<PK>>
+    --
+    CustomerID : INT <<FK, UNIQUE, NULL>>
+    AgentID : INT <<FK, UNIQUE, NULL>>
+    AvailableBalance : DECIMAL(18,2)
+    HeldBalance : DECIMAL(18,2)
+    Currency : CHAR(3)
+}
+
+' =========================
+' 2. PAYMENTS
+' =========================
+
+entity Payment {
+    * PaymentID : INT <<PK>>
+    --
+    CustomerID : INT <<FK>>
+    AgentID : INT <<FK, NULL>>
+    ServiceID : INT <<FK>>
+    Channel : VARCHAR(20)
+    Amount : DECIMAL(18,2)
+    Fee : DECIMAL(18,2)
+    TotalAmount : DECIMAL(18,2)
+    Status : VARCHAR(20)
+    Reference : VARCHAR(100) <<UNIQUE>>
+    CreatedAt : DATETIME2
+}
+
+entity BillInquiry {
+    * InquiryID : INT <<PK>>
+    --
+    CustomerID : INT <<FK>>
+    ServiceID : INT <<FK>>
+    CustomerInput : NVARCHAR(200)
+    BillAmount : DECIMAL(18,2)
+    Fee : DECIMAL(18,2)
+    TotalAmount : DECIMAL(18,2)
+    Status : VARCHAR(20)
+    CreatedAt : DATETIME2
+    PaymentID : INT <<FK, UNIQUE, NULL>>
+}
+
+entity WalletHold {
+    * HoldID : INT <<PK>>
+    --
+    WalletID : INT <<FK>>
+    PaymentID : INT <<FK, UNIQUE>>
+    Amount : DECIMAL(18,2)
+    Status : VARCHAR(20)
+    CreatedAt : DATETIME2
+    ReleasedAt : DATETIME2
+}
+
+entity IdempotencyRecord {
+    * RecordID : INT <<PK>>
+    --
+    IdempotencyKey : VARCHAR(150) <<UNIQUE>>
+    PaymentID : INT <<FK, UNIQUE>>
+    Response : NVARCHAR(MAX)
+    CreatedAt : DATETIME2
+}
+
+' =========================
+' 3. BILLERS AND FEES
+' =========================
+
+entity Biller {
+    * BillerID : INT <<PK>>
+    --
+    Name : NVARCHAR(100)
+    Type : VARCHAR(30)
+    Protocol : VARCHAR(50)
+    Active : BIT
+}
+
+entity Service {
+    * ServiceID : INT <<PK>>
+    --
+    BillerID : INT <<FK>>
+    Name : NVARCHAR(100)
+    MinAmount : DECIMAL(18,2)
+    MaxAmount : DECIMAL(18,2)
+    Active : BIT
+}
+
+entity ServiceInputField {
+    * FieldID : INT <<PK>>
+    --
+    ServiceID : INT <<FK>>
+    FieldName : VARCHAR(100)
+    DisplayLabel : NVARCHAR(100)
+    DataType : VARCHAR(30)
+    IsRequired : BIT
+}
+
+entity FeePolicy {
+    * PolicyID : INT <<PK>>
+    --
+    ServiceID : INT <<FK>>
+    FeeType : VARCHAR(20)
+    FeeValue : DECIMAL(18,4)
+    MinimumFee : DECIMAL(18,2)
+    ThresholdAmount : DECIMAL(18,2)
+    AboveThresholdFee : DECIMAL(18,2)
+    PromotionStart : DATETIME2
+    PromotionEnd : DATETIME2
+    Active : BIT
+}
+
+' =========================
+' 4. COMMISSION
+' =========================
+
+entity Commission {
+    * CommissionID : INT <<PK>>
+    --
+    PaymentID : INT <<FK, UNIQUE>>
+    AgentID : INT <<FK>>
+    Amount : DECIMAL(18,2)
+    Status : VARCHAR(20)
+    CreatedAt : DATETIME2
+}
+
+' =========================
+' 5. NOTIFICATIONS AND FRAUD
+' =========================
+
+entity Notification {
+    * NotificationID : INT <<PK>>
+    --
+    PaymentID : INT <<FK>>
+    Message : NVARCHAR(500)
+    Channel : VARCHAR(20)
+    Status : VARCHAR(20)
+}
+
+entity NotificationAttempt {
+    * AttemptID : INT <<PK>>
+    --
+    NotificationID : INT <<FK>>
+    AttemptNumber : INT
+    Status : VARCHAR(20)
+    AttemptedAt : DATETIME2
+}
+
+entity FraudCheck {
+    * CheckID : INT <<PK>>
+    --
+    CustomerID : INT <<FK>>
+    PaymentID : INT <<FK, NULL>>
+    CheckType : VARCHAR(50)
+    Result : VARCHAR(20)
+    Reason : NVARCHAR(300)
+    CheckedAt : DATETIME2
+}
+
+entity AuditLog {
+    * LogID : INT <<PK>>
+    --
+    PaymentID : INT <<FK, NULL>>
+    CustomerID : INT <<FK, NULL>>
+    Action : NVARCHAR(100)
+    PerformedBy : NVARCHAR(100)
+    Timestamp : DATETIME2
+    Reason : NVARCHAR(300)
+}
+
+' =========================
+' 6. RECONCILIATION
+' =========================
+
+entity ReconciliationReport {
+    * ReportID : INT <<PK>>
+    --
+    BillerID : INT <<FK>>
+    ReportDate : DATE
+    Status : VARCHAR(20)
+    GeneratedAt : DATETIME2
+}
+
+entity SettlementRecord {
+    * RecordID : INT <<PK>>
+    --
+    ReportID : INT <<FK>>
+    PaymentID : INT <<FK, NULL>>
+    BillerReference : VARCHAR(100)
+    Amount : DECIMAL(18,2)
+    SettlementStatus : VARCHAR(20)
+}
+
+' =========================
+' RELATIONSHIPS
+' =========================
+
+Customer ||--o| Wallet : owns
+Agent ||--o| Wallet : owns
+
+Customer ||--o{ Payment : makes
+Agent |o--o{ Payment : handles
+
+Wallet ||--o{ WalletHold : has
+Payment ||--o| WalletHold : reserves
+
+Customer ||--o{ BillInquiry : creates
+Service ||--o{ BillInquiry : receives
+BillInquiry |o--o| Payment : leads to
+
+Service ||--o{ Payment : used for
+Payment ||--|| IdempotencyRecord : identified by
+
+Biller ||--o{ Service : provides
+Service ||--o{ ServiceInputField : requires
+Service ||--o{ FeePolicy : has
+
+Agent ||--o{ Commission : earns
+Payment ||--o| Commission : generates
+
+Payment ||--o{ Notification : triggers
+Notification ||--o{ NotificationAttempt : has
+
+Customer ||--o{ FraudCheck : undergoes
+Payment |o--o{ FraudCheck : checked by
+
+Payment |o--o{ AuditLog : recorded in
+Customer |o--o{ AuditLog : associated with
+
+Biller ||--o{ ReconciliationReport : receives
+ReconciliationReport ||--o{ SettlementRecord : contains
+Payment |o--o{ SettlementRecord : matched with
+
+@enduml
