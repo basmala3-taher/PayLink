@@ -257,9 +257,9 @@ As a customer, I want to view the available billers and the input fields require
 - The system must display an error message if the wallet balance is insufficient.
 
 **Scenario: Successful Bill Payment Using Wallet**
--Given that the customer has an active wallet with sufficient balance.
--When the customer selects the wallet to pay the bill and confirms the payment.
--Then the system deducts the bill amount from the wallet balance and displays a payment success confirmation.
+- Given that the customer has an active wallet with sufficient balance.
+- When the customer selects the wallet to pay the bill and confirms the payment.
+- Then the system deducts the bill amount from the wallet balance and displays a payment success confirmation.
 
 ---
 
