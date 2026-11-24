@@ -301,7 +301,7 @@ As a customer, I want payments to one biller to keep working when another biller
 
 ---
 
-## US-17: Calculate Fees by Biller Type
+## US-16: Calculate Fees by Biller Type
 **Requirement:** FR-16  
 **Priority:** Must
 
@@ -339,7 +339,7 @@ Note: Promotional zero fee is a proposed feature and is not explicitly included 
 
 ---
 
-## US-18: Agent Bill Payment and Commission
+## US-17: Agent Bill Payment and Commission
 **Requirement:** FR-17  
 **Priority:** Should
 
@@ -370,7 +370,7 @@ As an agent, I want to pay bills on behalf of customers at my terminal and earn 
 
 ---
 
-## US-19: Reject Payments Above Single-Payment and Daily Limits
+## US-18: Reject Payments Above Single-Payment and Daily Limits
 **Requirement:** FR-18  
 **Priority:** Must
 
@@ -396,7 +396,7 @@ As a customer, I want the system to enforce my single-payment and daily limits a
 
 ---
 
-## US-20: Block Account After Rapid Payments
+## US-19: Block Account After Rapid Payments
 **Requirement:** FR-19  
 **Priority:** Should
 
@@ -422,7 +422,7 @@ As PayLink, I want to temporarily block accounts that make too many payments in 
 
 ---
 
-## US-21: Search for a Payment by Reference
+## US-20: Search for a Payment by Reference
 **Requirement:** FR-20  
 **Priority:** Must
 
@@ -443,7 +443,7 @@ As a support employee, I want to search for a payment by its reference, so that 
 
 ---
 
-## US-22: View Full Payment History
+## US-21: View Full Payment History
 **Requirement:** FR-20  
 **Priority:** Must
 
@@ -459,7 +459,7 @@ As a support employee, I want to see the full history of a payment, so that I ca
 
 ---
 
-## US-23: Block and Unblock a Customer Account
+## US-22: Block and Unblock a Customer Account
 **Requirement:** FR-21  
 **Priority:** Should
 
@@ -480,7 +480,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 --- 
 
-## US-12: Bill Inquiry and Fee Breakdown
+## US-23: Bill Inquiry and Fee Breakdown
 
 **Requirement:** FR-8  
 **Priority:** Must  
@@ -500,7 +500,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-13: Wallet Bill Payment
+## US-24: Wallet Bill Payment
 
 **Requirement:** FR-9  
 **Priority:** Must  
@@ -521,7 +521,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-14: Duplicate Request Handling
+## US-25: Duplicate Request Handling
 
 **Requirement:** FR-10  
 **Priority:** Must
@@ -541,7 +541,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-15: Payment Initiation and Rejection
+## US-26: Payment Initiation and Rejection
 **Requirement:** FR-11  
 **Priority:** Must
 
@@ -571,7 +571,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-16: Payment Submission to Biller
+## US-27: Payment Submission to Biller
 **Requirement:** FR-11  
 **Priority:** Must
 
@@ -590,7 +590,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-17: Payment Outcome Handling
+## US-28: Payment Outcome Handling
 **Requirement:** FR-11  
 **Priority:** Must
 
@@ -620,7 +620,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-17: Unknown Payment Resolution
+## US-29: Unknown Payment Resolution
 **Requirement:** FR-11  
 **Priority:** Must
 
@@ -650,7 +650,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-18: Payment Refund
+## US-30: Payment Refund
 **Requirement:** FR-11  
 **Priority:** Must
 
@@ -675,7 +675,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-19: Funds Holding 
+## US-31: Funds Holding 
 **Requirement:** FR-12  
 **Priority:** Must
 
@@ -699,7 +699,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-20: Funds Release
+## US-32: Funds Release
 **Requirement:** FR-12  
 **Priority:** Must
 
@@ -729,7 +729,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-21: Payment Timeout Handling
+## US-33: Payment Timeout Handling
 **Requirement:** FR-13  
 **Priority:** Must
 
@@ -753,7 +753,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-22: Payment Retry and Re-query
+## US-34: Payment Retry and Re-query
 **Requirement:** FR-13  
 **Priority:** Must
 
@@ -789,7 +789,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-23: Asynchronous Callback Handling
+## US-35: Asynchronous Callback Handling
 **Requirement:** FR-14  
 **Priority:** Must
 
@@ -820,7 +820,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-## US-24: Duplicate Callback Prevention
+## US-36: Duplicate Callback Prevention
 **Requirement:** FR-14  
 **Priority:** Must
 
@@ -911,4 +911,4 @@ The system must ensure that failures or timeouts from one biller do not interrup
 - A biller timeout must not cause the system to incorrectly mark a payment as Completed or Failed.
 - Payments with unknown outcomes must remain in the Unknown state until their results are confirmed.
 - The system must continue accepting valid asynchronous callbacks to update payment statuses.
->>>>>>> origin/main
+
