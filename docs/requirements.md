@@ -277,9 +277,9 @@ As a customer, I want to view the available billers and the input fields require
 - The system must not execute the same operation more than once when the same idempotency key is reused.
 
 **Scenario: Repeated Request with the Same Idempotency Key**
--Given that the customer has already submitted a request with an idempotency key and received a result.
--When the customer submits the same request again using the same idempotency key.
--Then the system returns the original result without executing the operation again.
+- Given that the customer has already submitted a request with an idempotency key and received a result.
+- When the customer submits the same request again using the same idempotency key.
+- Then the system returns the original result without executing the operation again.
 
 ---
 
@@ -297,19 +297,19 @@ As a customer, I want to view the available billers and the input fields require
 - The system must not allow any other transitions from Initiated.
 
 **Scenario 1: Successful Payment Initiation**
--Given that the customer initiates a payment and fraud checks pass and the wallet has sufficient balance.
--When the system validates the payment.
--Then the payment transitions from Initiated to FundsHeld.
+- Given that the customer initiates a payment and fraud checks pass and the wallet has sufficient balance.
+- When the system validates the payment.
+- Then the payment transitions from Initiated to FundsHeld.
 
 **Scenario 2: Payment Rejected Due to Fraud Check Failure**
--Given that the customer initiates a payment and the fraud check fails.
--When the system validates the payment.
--Then the payment transitions from Initiated to Rejected.
+- Given that the customer initiates a payment and the fraud check fails.
+- When the system validates the payment.
+- Then the payment transitions from Initiated to Rejected.
 
 **Scenario 3: Payment Rejected Due to Insufficient Funds**
--Given that the customer initiates a payment and the wallet balance is insufficient.
--When the system validates the payment.
--Then the payment transitions from Initiated to Rejected.
+- Given that the customer initiates a payment and the wallet balance is insufficient.
+- When the system validates the payment.
+- Then the payment transitions from Initiated to Rejected.
 
 ---
 
@@ -326,9 +326,9 @@ As a customer, I want to view the available billers and the input fields require
 - The system must not allow any other transitions from FundsHeld.
 
 **Scenario: Payment Successfully Sent to Biller**
--Given that the payment is in the FundsHeld state.
--When the system sends the payment request to the biller.
--Then the payment transitions from FundsHeld to SentToBiller.
+- Given that the payment is in the FundsHeld state.
+- When the system sends the payment request to the biller.
+- Then the payment transitions from FundsHeld to SentToBiller.
 
 ---
 
@@ -346,19 +346,19 @@ As a customer, I want to view the available billers and the input fields require
 - The system must not allow any other transitions from SentToBiller.
 
 **Scenario 1: Biller Confirms Payment**
--Given that the payment is in the SentToBiller state.
--When the biller confirms that the payment is successful.
--Then the payment transitions to Completed.
+- Given that the payment is in the SentToBiller state.
+- When the biller confirms that the payment is successful.
+- Then the payment transitions to Completed.
 
 **Scenario 2: Biller Refuses Payment**
--Given that the payment is in the SentToBiller state.
--When the biller refuses the payment.
--Then the payment transitions to Failed.
+- Given that the payment is in the SentToBiller state.
+- When the biller refuses the payment.
+- Then the payment transitions to Failed.
 
 **Scenario 3: Biller Timeout**
--Given that the payment is in the SentToBiller state.
--When the biller does not respond within the configured timeout.
--Then the payment transitions to Unknown.
+- Given that the payment is in the SentToBiller state.
+- When the biller does not respond within the configured timeout.
+- Then the payment transitions to Unknown.
 
 ---
 
@@ -376,19 +376,19 @@ As a customer, I want to view the available billers and the input fields require
 - No other transitions from Unknown are allowed.
 
 **Scenario 1: Late Biller Confirmation**
--Given that the payment is in the Unknown state.
--When the biller later confirms that the payment was received.
--Then the payment transitions to Completed.
+- Given that the payment is in the Unknown state.
+- When the biller later confirms that the payment was received.
+- Then the payment transitions to Completed.
 
 **Scenario 2: Late Biller Refusal**
--Given that the payment is in the Unknown state.
--When the biller later refuses the payment.
--Then the payment transitions to Failed.
+- Given that the payment is in the Unknown state.
+- When the biller later refuses the payment.
+- Then the payment transitions to Failed.
 
 **Scenario 3: Payment Not Found During Reconciliation**
--Given that the payment is in the Unknown state.
--When reconciliation confirms that the biller did not receive the payment.
--Then the payment transitions to Failed.
+- Given that the payment is in the Unknown state.
+- When reconciliation confirms that the biller did not receive the payment.
+- Then the payment transitions to Failed.
 
 ---
 
@@ -406,14 +406,14 @@ As a customer, I want to view the available billers and the input fields require
 - The system must not allow any other transitions from Failed.
 
 **Scenario 1: Successful Refund**
--Given that the payment is in the Failed state and the funds are still held.
--When the system releases the held funds back to the customer's wallet.
--Then the payment transitions from Failed to Refunded.
+- Given that the payment is in the Failed state and the funds are still held.
+- When the system releases the held funds back to the customer's wallet.
+- Then the payment transitions from Failed to Refunded.
 
 **Scenario 2: Attempt to Refund an Unknown Payment**
-Given that the payment is in the Unknown state.
-When the system attempts to automatically refund the payment.
-Then the system must reject the refund operation and keep the payment in Unknown until its outcome is confirmed.
+- Given that the payment is in the Unknown state.
+- When the system attempts to automatically refund the payment.
+- Then the system must reject the refund operation and keep the payment in Unknown until its outcome is confirmed.
 
 ---
 
@@ -430,14 +430,14 @@ Then the system must reject the refund operation and keep the payment in Unknown
 - The system must not hold more than the required payment amount.
 
 **Scenario 1: Funds Successfully Held**
--Given that the customer has sufficient wallet balance to pay the bill.
--When the payment is initiated and successfully validated.
--Then the system holds the payment amount before sending the request to the biller.
+- Given that the customer has sufficient wallet balance to pay the bill.
+- When the payment is initiated and successfully validated.
+- Then the system holds the payment amount before sending the request to the biller.
 
 **Scenario 2: Funds Remain Held While Payment Is Unknown**
--Given that the payment amount is held and the payment status is Unknown.
--When the system has not yet confirmed whether the biller received the payment.
--Then the system keeps the funds held and does not make them available for other transactions.
+- Given that the payment amount is held and the payment status is Unknown.
+- When the system has not yet confirmed whether the biller received the payment.
+- Then the system keeps the funds held and does not make them available for other transactions.
 
 ---
 
@@ -455,19 +455,19 @@ Then the system must reject the refund operation and keep the payment in Unknown
 - The system must not release funds for payments that are Completed or Rejected.
 
 **Scenario 1: Funds Successfully Released After Payment Failure**
--Given that the payment amount is held in the customer's wallet and the payment status is Failed.
--When the system releases the held funds.
--Then the held amount is returned to the customer's available wallet balance.
+- Given that the payment amount is held in the customer's wallet and the payment status is Failed.
+- When the system releases the held funds.
+- Then the held amount is returned to the customer's available wallet balance.
 
 **Scenario 2: Funds Are Not Released While Payment Is Unknown**
--Given that the payment amount is held and the payment status is Unknown.
--When the system attempts to release the funds.
--Then the system does not release the funds until the payment outcome is confirmed.
+- Given that the payment amount is held and the payment status is Unknown.
+- When the system attempts to release the funds.
+- Then the system does not release the funds until the payment outcome is confirmed.
 
 **Scenario 3: Prevent Duplicate Fund Release**
--Given that the held funds have already been released.
--When the system attempts to release the same funds again.
--Then the system must prevent the duplicate release.
+- Given that the held funds have already been released.
+- When the system attempts to release the same funds again.
+- Then the system must prevent the duplicate release.
 
 ---
 
@@ -484,14 +484,14 @@ Then the system must reject the refund operation and keep the payment in Unknown
 - The system must not automatically release or refund the held funds while the payment is Unknown.
 
 **Scenario 1: Payment Times Out**
--Given that the payment is in SentToBiller.
--When the biller does not respond within the configured timeout.
--Then the system changes the payment status to Unknown.
+- Given that the payment is in SentToBiller.
+- When the biller does not respond within the configured timeout.
+- Then the system changes the payment status to Unknown.
 
 **Scenario 2: Payment Remains Unknown**
--Given that the payment is in Unknown.
--When the system has not received confirmation from the biller.
--Then the system keeps the payment in Unknown and does not automatically refund the held funds.
+- Given that the payment is in Unknown.
+- When the system has not received confirmation from the biller.
+- Then the system keeps the payment in Unknown and does not automatically refund the held funds.
 
 ---
 
@@ -510,24 +510,24 @@ Then the system must reject the refund operation and keep the payment in Unknown
 - If the maximum retry attempts are reached without a confirmed outcome, the payment must remain Unknown until its outcome is resolved.
 
 **Scenario 1: Payment Is Successfully Re-queried**
--Given that a payment is in Unknown and another retry attempt is allowed.
--When the scheduled retry time is reached.
--Then the system re-queries the payment status with the biller.
+- Given that a payment is in Unknown and another retry attempt is allowed.
+- When the scheduled retry time is reached.
+- Then the system re-queries the payment status with the biller.
 
 **Scenario 2: Retry Confirms Successful Payment**
--Given that a payment is in Unknown.
--When the biller confirms that the payment was received.
--Then the payment transitions to Completed.
+- Given that a payment is in Unknown.
+- When the biller confirms that the payment was received.
+- Then the payment transitions to Completed.
 
 **Scenario 3: Retry Confirms Failed Payment**
--Given that a payment is in Unknown,
--When the biller confirms that the payment was not received,
--Then the payment transitions to Failed.
+- Given that a payment is in Unknown,
+- When the biller confirms that the payment was not received,
+- Then the payment transitions to Failed.
 
 **Scenario 4: Maximum Retry Attempts Reached**
--Given that a payment is in Unknown and the maximum retry attempts have been reached without a confirmed outcome.
--When another retry attempt is due.
--Then the system stops further automatic retries and keeps the payment in Unknown.
+- Given that a payment is in Unknown and the maximum retry attempts have been reached without a confirmed outcome.
+- When another retry attempt is due.
+- Then the system stops further automatic retries and keeps the payment in Unknown.
 
 ---
 
@@ -546,19 +546,19 @@ Then the system must reject the refund operation and keep the payment in Unknown
 - The system must not accept invalid or unrecognized callbacks as valid payment results.
 
 **Scenario 1: Successful Payment Callback**
--Given that a payment is in Unknown.
--When the system receives a valid success callback from TopUpNet.
--Then the payment transitions to Completed.
+- Given that a payment is in Unknown.
+- When the system receives a valid success callback from TopUpNet.
+- Then the payment transitions to Completed.
 
 **Scenario 2: Failed Payment Callback**
--Given that a payment is in Unknown.
--When the system receives a valid failure callback from TopUpNet.
--Then the payment transitions to Failed.
+- Given that a payment is in Unknown.
+- When the system receives a valid failure callback from TopUpNet.
+- Then the payment transitions to Failed.
 
 **Scenario 3: Invalid Callback**
--Given that the system receives a callback with invalid or unrecognized payment information.
--When the system validates the callback.
--Then the system rejects the callback without changing the payment status.
+- Given that the system receives a callback with invalid or unrecognized payment information.
+- When the system validates the callback.
+- Then the system rejects the callback without changing the payment status.
 
 ---
 
@@ -575,14 +575,14 @@ Then the system must reject the refund operation and keep the payment in Unknown
 - Processing the same callback multiple times must not result in duplicate financial operations.
 
 **Scenario 1: Duplicate Success Callback**
--Given that the system has already processed a success callback for a payment.
--When TopUpNet sends the same callback again.
--Then the system ignores the duplicate callback and does not process the payment again.
+- Given that the system has already processed a success callback for a payment.
+- When TopUpNet sends the same callback again.
+- Then the system ignores the duplicate callback and does not process the payment again.
 
 **Scenario 2: Duplicate Failure Callback**
--Given that the system has already processed a failure callback for a payment.
--When TopUpNet sends the same callback again.
--Then the system ignores the duplicate callback and does not release the held funds more than once.
+- Given that the system has already processed a failure callback for a payment.
+- When TopUpNet sends the same callback again.
+- Then the system ignores the duplicate callback and does not release the held funds more than once.
 
 ---
 
@@ -608,3 +608,25 @@ The system must maintain a complete audit record for 100% of money movements.
 - Every money movement must generate an audit record.
 - Each audit record must include who performed the operation, when it occurred, and why it was performed.
 - Audit records must be available for authorized review.
+
+### NFR-03: Payment Processing Performance
+**Priority:** Must
+
+The system must maintain consistent payment processing performance under normal and high workloads, ensuring that payment requests and asynchronous callbacks are processed within the defined response-time targets.
+
+**Acceptance Criteria:**
+- At least 95% of payment requests must be processed within the defined response-time target.
+- At least 95% of asynchronous callbacks must be handled within the defined processing-time target.
+- Payment processing performance must remain stable under high workloads.
+- Performance test reports must demonstrate that the system meets these targets.
+
+### NFR-04: Payment Processing Reliability
+**Priority:** Must
+
+The system must ensure that failures or timeouts from one biller do not interrupt payment processing for other billers.
+
+**Acceptance Criteria:**
+- The system must continue processing payments for available billers when another biller becomes unavailable.
+- A biller timeout must not cause the system to incorrectly mark a payment as Completed or Failed.
+- Payments with unknown outcomes must remain in the Unknown state until their results are confirmed.
+- The system must continue accepting valid asynchronous callbacks to update payment statuses.
