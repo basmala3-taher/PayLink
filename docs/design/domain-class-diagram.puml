@@ -1,0 +1,70 @@
+@startuml
+
+class Customer {
+    customerId
+    name
+    phone
+    verificationLevel
+    blocked
+}
+
+class Agent {
+    agentId
+    name
+    phone
+}
+
+class Wallet {
+    walletId
+    availableBalance
+    heldBalance
+    currency
+}
+
+class LedgerEntry {
+    entryId
+    amount
+    entryType
+    createdAt
+}
+
+class Payment {
+    paymentId
+    amount
+    fee
+    totalAmount
+    status
+    reference
+}
+
+class Biller {
+    billerId
+    name
+    type
+    active
+}
+
+class Service {
+    serviceId
+    name
+    minAmount
+    maxAmount
+}
+
+class Notification {
+    notificationId
+    message
+    channel
+    status
+}
+
+Customer "1" --> "1" Wallet : owns
+Customer "1" --> "0..*" Payment : makes
+Wallet "1" --> "0..*" LedgerEntry : records
+Payment "1" --> "0..*" LedgerEntry : creates
+Biller "1" --> "1..*" Service : offers
+Service "1" --> "0..*" Payment : receives payments
+Agent "0..1" --> "0..*" Payment : handles
+Payment "1" --> "0..*" Notification : triggers
+
+@enduml
