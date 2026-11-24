@@ -21,11 +21,8 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Make Maven Wrapper executable
-        run: chmod +x paylink/mvnw
-
       - name: Build and run tests
-        run: ./paylink/mvnw -B -f paylink/pom.xml clean verify
+        run: mvn -B -f paylink/pom.xml clean verify
 
       - name: Run Checkstyle code quality check
         run: ./paylink/mvnw -B -f paylink/pom.xml org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check -Dcheckstyle.failOnViolation=false
