@@ -1,0 +1,33 @@
+@startuml
+title Sequence Diagram - Refund a Failed Payment
+
+actor Customer
+participant "Payment API" as API
+participant "Payment Service" as PS
+participant Biller
+participant Wallet
+participant Ledger
+participant "Audit Log" as Audit
+
+Customer -> API: Submit payment request
+API -> PS: Process payment
+PS -> Wallet: Hold payment amount
+Wallet --> PS: Funds held successfully
+
+PS -> Biller: Send payment request
+Biller --> PS: Payment refused
+
+PS -> PS: Update status to Failed
+PS -> Wallet: Release held funds
+Wallet -> Ledger: Record fund release
+Ledger --> Wallet: Ledger entry saved
+Wallet --> PS: Funds released successfully
+
+PS -> PS: Update status to Refunded
+PS -> Audit: Record refund operation
+Audit --> PS: Audit record saved
+
+PS --> API: Return failed payment with refunded funds
+API --> Customer: Display refund confirmation
+
+@enduml
