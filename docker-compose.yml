@@ -1,4 +1,4 @@
-
+﻿
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -6,7 +6,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Developer"
-      MSSQL_SA_PASSWORD: "${DB_PASSWORD}"
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:-YourStrong!Passw0rd}"
     ports:
       - "1433:1433"
     volumes:
@@ -21,7 +21,7 @@ services:
         - -U
         - sa
         - -P
-        - "${DB_PASSWORD}"
+        - "${DB_PASSWORD:-YourStrong!Passw0rd}"
         - -C
         - -Q
         - "SELECT 1"
@@ -35,7 +35,7 @@ services:
     container_name: paylink-db-init
     entrypoint: ["/bin/bash", "/scripts/init-db.sh"]
     environment:
-      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_PASSWORD: "${DB_PASSWORD:-YourStrong!Passw0rd}"
     volumes:
       - ./database/Schema.sql:/scripts/Schema.sql:ro
       - ./database/init/init-db.sh:/scripts/init-db.sh:ro
@@ -52,7 +52,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_PASSWORD: "${DB_PASSWORD:-YourStrong!Passw0rd}"
       SPRING_DATASOURCE_URL: "jdbc:sqlserver://db:1433;databaseName=PayLinkDB;encrypt=true;trustServerCertificate=true"
       SPRING_DATASOURCE_USERNAME: "sa"
     depends_on:
