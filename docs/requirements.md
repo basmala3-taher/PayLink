@@ -844,12 +844,7 @@ As a support employee, I want to block and unblock customer accounts, so that I 
 
 ---
 
-
-
-
-
-
-## P4-US-01: Payment Status Notifications
+## US-37: Payment Status Notifications
 **Requirement:** FR-22  
 **Priority:** Must
 
@@ -870,7 +865,7 @@ As a customer, I want to receive SMS and push notifications when my payment is c
 
 ---
 
-## P4-US-02: Retry Failed Notifications
+## US-38: Retry Failed Notifications
 **Requirement:** FR-23  
 **Priority:** Should
 
@@ -896,7 +891,7 @@ As a system administrator, I want the system to retry failed notifications autom
 
 ---
 
-## P4-US-03: Update Payment Fees
+## US-39: Update Payment Fees
 **Requirement:** FR-24  
 **Priority:** Should
 
@@ -917,7 +912,7 @@ As an admin, I want to update payment fee values without redeploying the applica
 
 ---
 
-## P4-US-04: Update Payment Limits
+## US-40: Update Payment Limits
 **Requirement:** FR-24  
 **Priority:** Should
 
@@ -938,7 +933,7 @@ As an admin, I want to update payment limit values without redeploying the appli
 
 ---
 
-## P4-US-05: Record Money Movements in the Audit Log
+## US-41: Record Money Movements in the Audit Log
 **Requirement:** FR-25  
 **Priority:** Must
 
@@ -959,7 +954,7 @@ As an auditor, I want every money movement to be recorded in an audit log, so th
 
 ---
 
-## P4-US-06: Record Administrative Actions in the Audit Log
+## US-42: Record Administrative Actions in the Audit Log
 **Requirement:** FR-25  
 **Priority:** Must
 
@@ -980,7 +975,7 @@ As an auditor, I want every administrative action to be recorded in an audit log
 
 ---
 
-## P4-US-07: Generate Daily Reconciliation Reports
+## US-43: Generate Daily Reconciliation Reports
 **Requirement:** FR-26  
 **Priority:** Should
 
@@ -1006,7 +1001,7 @@ As a finance administrator, I want the system to generate a daily reconciliation
 
 ---
 
-## P4-US-08: Request a Refund
+## US-44: Request a Refund
 **Requirement:** FR-27  
 **Priority:** Could
 
@@ -1027,7 +1022,7 @@ As a customer, I want to request a refund for a completed payment, so that I can
 
 ---
 
-## P4-US-09: Review and Approve Refund Requests
+## US-45: Review and Approve Refund Requests
 **Requirement:** FR-27  
 **Priority:** Could
 
@@ -1048,7 +1043,7 @@ As a support employee, I want to review and approve or reject customer refund re
 
 ---
 
-## P4-US-10: View Daily Payment and Financial Totals
+## US-46: View Daily Payment and Financial Totals
 **Requirement:** FR-28  
 **Priority:** Could
 
@@ -1123,7 +1118,7 @@ The system must process payment requests and provide timely responses to users u
 - The system must remain responsive when multiple customers submit payment requests simultaneously.
   
 
-### NFR-03: Payment Processing Performance
+### NFR-05: Payment Processing Performance
 **Priority:** Must
 
 The system must maintain consistent payment processing performance under normal and high workloads, ensuring that payment requests and asynchronous callbacks are processed within the defined response-time targets.
@@ -1134,7 +1129,7 @@ The system must maintain consistent payment processing performance under normal 
 - Payment processing performance must remain stable under high workloads.
 - Performance test reports must demonstrate that the system meets these targets.
 
-### NFR-04: Payment Processing Reliability
+### NFR-06: Payment Processing Reliability
 **Priority:** Must
 
 The system must ensure that failures or timeouts from one biller do not interrupt payment processing for other billers.
@@ -1145,11 +1140,10 @@ The system must ensure that failures or timeouts from one biller do not interrup
 - Payments with unknown outcomes must remain in the Unknown state until their results are confirmed.
 - The system must continue accepting valid asynchronous callbacks to update payment statuses.
 
- person4-requirements
 
 
 
-### P4-NFR-07: Auditability
+### NFR-07: Auditability
 The system shall record 100% of money movements in the audit log. Each audit record must include who performed the operation, when it occurred, and why the operation was performed.
 
 **Measurement:** 100% of money movements must have a corresponding audit record.
@@ -1159,4 +1153,21 @@ The system shall prevent double charges and negative wallet balances during conc
 
 **Measurement:** Zero double charges and zero negative wallet balances in concurrency and duplicate-request tests.
 
- main
+## 4. Ambiguities, Questions and Decisions
+
+| # | Related story | Question or ambiguity | Decision | Why |
+|---|---|---|---|---|
+| Q1 | US-17 | When an agent pays for a customer, which wallet is debited? | The agent's wallet. The agent's wallet also receives the commission. | The customer hands over cash at the shop; debiting the customer's wallet would need their consent. |
+| Q2 | US-18 | Does the daily limit count the fee? Do Failed, Refunded and Unknown payments count? | Bill amount only. Count Completed, FundsHeld, SentToBiller and Unknown. Do not count Rejected, Failed or Refunded. | In-flight and Unknown payments may still complete. Failed and refunded money returned to the wallet. |
+| Q3 | US-19 | Is the 6th payment rejected or does it go through before the block? Is the 60-second window sliding or fixed? | The 6th payment is rejected and triggers the block. Sliding window. Repeats with the same idempotency key count once. | "More than 5 payments" means the 6th is blocked. A sliding window avoids a fixed-minute boundary trick. |
+| Q4 | US-21 | What does "full history" contain for support? | State transitions, ledger entries, biller responses with error codes, notification attempts and ignored duplicate callbacks, all with timestamps. | Support needs all of these to explain a payment. |
+| Q5 | US-22 | If support unblocks an account blocked by the velocity rule, does the unblock end the 10-minute block? | Yes. The unblock ends the block immediately and resets the counter. It is written to the audit log. | Support needs a way to clear false positives. |
+| Q6 | US-22 | Is a reason mandatory for manual block and unblock? | Yes. | The audit rule requires who, when and why for admin actions. |
+| Q7 | US-22 | What happens to payments already in progress when an account is blocked? | A block affects new payments only. In-flight payments continue through the life cycle. | Cancelling them would break the state machine and could strand held money. |
+| Q8 | US-17 | Who receives the commission if the agent's wallet is closed? How is 40% rounded? What if the fee is 0? | Closed wallet: credit a pending agent balance. Round half-up to 2 decimals. Fee of 0 gives no commission. | The brief fixes 40% but not these edge cases. |
+| Q9 | US-35 | When does a TopUpNet payment become Unknown if no callback arrives? | After a configurable wait with no callback, it becomes Unknown and is handled by reconciliation. | The 10-second timeout applies to live billers only. |
+| Q10 | US-15 | Should PayLink check that the amount does not exceed the bill, or rely on AquaCo's rejection? | Rely on AquaCo's rejection and map its error code. Partial payments are unsupported until confirmed. | The brief says AquaCo rejects overpayment but not who checks first. |
+| Q11 | US-18 | How do the per-biller min/max amounts combine with the global 5 and 10,000 EGP limits? | Apply both. The stricter limit wins and the reason names it. | Avoids two conflicting sources of truth. |
+| Q12 | US-18 | What is a "day" for the daily limit? | Calendar day in Cairo time. | The brief does not say. Cairo time matches customer expectations. |
+| Q13 | US-20 | Does search match exact references only? Are support searches logged? | Exact match only. Searches are logged. | The brief says "by reference". Searches expose customer data. |
+| Q14 | FR-15 | Is NetCo (batch CSV) in scope? | Out of scope unless the team decides to add it. | The brief marks it optional. |
