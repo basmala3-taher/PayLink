@@ -24,5 +24,11 @@ jobs:
       - name: Build and run tests
         run: mvn -B -f paylink/pom.xml clean verify
 
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: paylink/target/site/jacoco
+
       - name: Run Checkstyle code quality check
         run: mvn -B -f paylink/pom.xml org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check -Dcheckstyle.failOnViolation=false
