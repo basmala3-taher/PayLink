@@ -30,5 +30,8 @@ jobs:
           name: coverage-report
           path: paylink/target/site/jacoco
 
+      - name: Build Docker images
+        run: docker compose build
+
       - name: Run Checkstyle code quality check
         run: mvn -B -f paylink/pom.xml org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check -Dcheckstyle.failOnViolation=false
