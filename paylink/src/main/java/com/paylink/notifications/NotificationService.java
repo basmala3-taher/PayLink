@@ -15,16 +15,31 @@ public class NotificationService {
 
     private final Map<NotificationChannel, NotificationSender> senders =
             new EnumMap<>(NotificationChannel.class);
+    private final NotificationRecorder recorder;
     private final int maxRetries;
 
     public NotificationService(
             List<NotificationSender> senderList,
+            NotificationRecorder recorder,
             @Value("${paylink.notifications.max-retries:3}") int maxRetries) {
         senderList.forEach(s -> senders.put(s.channel(), s));
+        this.recorder = recorder;
         this.maxRetries = maxRetries;
     }
 
-    public NotificationResult send(NotificationChannel channel, String recipient, String message) {
+    public NotificationResult send(long paymentId, NotificationChannel channel,
+            String recipient, String message) {
+        NotificationResult result = deliver(channel, recipient, message);
+        try {
+            recorder.record(paymentId, channel, message, result);
+        } catch (Exception e) {
+            log.error("Could not save notification for payment {}", paymentId, e);
+        }
+        return result;
+    }
+
+    private NotificationResult deliver(NotificationChannel channel, String recipient,
+            String message) {
         NotificationSender sender = senders.get(channel);
         if (sender == null) {
             log.warn("No sender configured for channel {}", channel);
@@ -39,7 +54,8 @@ public class NotificationService {
                 sender.send(recipient, message);
                 return new NotificationResult(channel, NotificationStatus.SENT, attempts);
             } catch (Exception e) {
-                log.warn("{} attempt {}/{} failed: {}", channel, attempts, maxAttempts, e.getMessage());
+                log.warn("{} attempt {}/{} failed: {}", channel, attempts, maxAttempts,
+                        e.getMessage());
             }
         }
         log.error("{} notification marked UNDELIVERED after {} attempts", channel, attempts);
