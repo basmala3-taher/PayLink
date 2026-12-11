@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: PayLink Payment Processing API
+  version: 1.0.0
+  description: >
+    Payment initiation, status, history and biller callback (Person 2 module).
+    Amounts are JSON decimals in EGP. The callback endpoint is internal and must be
+    authenticated by the gateway or integration layer before it is exposed.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/payments:
+    post:
+      summary: Initiate a payment
+      operationId: initiatePayment
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1 }
+          description: Client-generated key. Same key + same body returns the original result.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InitiatePaymentRequest' }
+      responses:
+        '202':
+          description: Payment accepted. Inspect `status` (Completed, Unknown, Rejected, Refunded).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentResult' }
+        '400':
+          description: Invalid request, or a payment limit was exceeded (the payment is recorded as Rejected).
+        '409':
+          description: Idempotency key reused with different data, or the account is blocked by the velocity rule.
+  /api/v1/payments/{reference}:
+    get:
+      summary: Get payment status
+      operationId: getPaymentStatus
+      parameters:
+        - { name: reference, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Current payment state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentResult' }
+        '404': { description: Payment not found. }
+  /api/v1/payments/{reference}/history:
+    get:
+      summary: Get the status history of a payment (support use)
+      operationId: getPaymentHistory
+      parameters:
+        - { name: reference, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Chronological state changes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StatusHistoryEntry' }
+        '404': { description: Payment not found. }
+  /api/v1/payments/{reference}/callback:
+    post:
+      summary: Biller callback (internal)
+      operationId: billerCallback
+      parameters:
+        - { name: reference, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BillerCallbackRequest' }
+      responses:
+        '200':
+          description: Result after processing. A duplicate callback on a final payment is ignored and logged.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentResult' }
+        '404': { description: Payment not found. }
+        '409': { description: Callback not valid for the current payment state. }
+components:
+  schemas:
+    InitiatePaymentRequest:
+      type: object
+      required: [customerId, serviceId, channel, billerCode, serviceCode, amount, verificationLevel]
+      properties:
+        customerId: { type: integer, format: int64, minimum: 1 }
+        agentId: { type: integer, format: int64, minimum: 1, nullable: true }
+        serviceId: { type: integer, format: int64, minimum: 1 }
+        channel: { type: string, example: APP }
+        billerCode: { type: string, example: ELECTROCO }
+        serviceCode: { type: string, example: ELECTRICITY }
+        amount: { type: number, format: decimal, minimum: 0.01, example: 350.00 }
+        verificationLevel: { type: string, enum: [BASIC, VERIFIED] }
+    PaymentResult:
+      type: object
+      properties:
+        paymentId: { type: integer, format: int64 }
+        paymentReference: { type: string }
+        status:
+          type: string
+          enum: [Initiated, FundsHeld, SentToBiller, Completed, Failed, Unknown, Rejected, Refunded]
+        amount: { type: number, format: decimal }
+        fee: { type: number, format: decimal }
+        totalAmount: { type: number, format: decimal }
+        message: { type: string }
+    StatusHistoryEntry:
+      type: object
+      properties:
+        historyId: { type: integer, format: int64 }
+        previousStatus: { type: string, nullable: true }
+        newStatus: { type: string }
+        changedAt: { type: string, format: date-time }
+        reason: { type: string, nullable: true }
+    BillerCallbackRequest:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { type: string, enum: [SUCCESS, FAILED, PENDING, UNKNOWN] }
+        billerReference: { type: string }
+        reasonCode: { type: string }
+        reasonMessage: { type: string }
