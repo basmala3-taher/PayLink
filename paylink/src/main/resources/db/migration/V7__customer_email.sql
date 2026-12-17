@@ -1,0 +1,1 @@
+ALTER TABLE Customer ADD Email VARCHAR(254) NULL;

@@ -4,3 +4,13 @@
 target/
 *.log
 .vs/
+
+runlog.txt
+test-results/
+.idea/
+.vscode/
+
+runlog.txt
+test-results/
+.idea/
+.vscode/
