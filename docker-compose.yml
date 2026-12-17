@@ -1,4 +1,3 @@
-﻿
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -13,22 +12,11 @@ services:
       - sqlserver_data:/var/opt/mssql
     restart: unless-stopped
     healthcheck:
-      test:
-        - CMD
-        - /opt/mssql-tools18/bin/sqlcmd
-        - -S
-        - localhost
-        - -U
-        - sa
-        - -P
-        - "${DB_PASSWORD:-YourStrong!Passw0rd}"
-        - -C
-        - -Q
-        - "SELECT 1"
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 15
-      start_period: 30s
+      retries: 20
+      start_period: 45s
 
   db-init:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -37,14 +25,47 @@ services:
     environment:
       DB_PASSWORD: "${DB_PASSWORD:-YourStrong!Passw0rd}"
     volumes:
-      - ./database/Schema.sql:/scripts/Schema.sql:ro
       - ./database/init/init-db.sh:/scripts/init-db.sh:ro
     depends_on:
       db:
         condition: service_healthy
     restart: "no"
 
+  electroco:
+    build:
+      context: ./mocks/billers
+      dockerfile: Dockerfile.electroco
+    environment: {BILLER_TYPE: ELECTROCO, PORT: "8091", ELECTROCO_SIGNING_SECRET: "${ELECTROCO_SIGNING_SECRET:-local-demo-secret}"}
+    ports: ["8091:8091"]
+  aquaco:
+    build:
+      context: ./mocks/billers
+      dockerfile: Dockerfile.aquaco
+    environment: {BILLER_TYPE: AQUACO, PORT: "8092", AQUACO_BILL_AMOUNT: "350.00"}
+    ports: ["8092:8092"]
+  topupnet:
+    build:
+      context: ./mocks/billers
+      dockerfile: Dockerfile.topupnet
+    environment: {BILLER_TYPE: TOPUPNET, PORT: "8093", TOPUPNET_CALLBACK_DELAY_SECONDS: "${TOPUPNET_CALLBACK_DELAY_SECONDS:-60}", CALLBACK_SECRET: "${CALLBACK_SECRET:-local-callback-secret}"}
+    ports: ["8093:8093"]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: paylink-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER:-paylink}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:-PayLinkRabbit!2026}"
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
   app:
+    image: paylink-app:${PAYLINK_IMAGE_TAG:-local}
     build:
       context: ./paylink
       dockerfile: Dockerfile
@@ -53,11 +74,31 @@ services:
       - "8080:8080"
     environment:
       DB_PASSWORD: "${DB_PASSWORD:-YourStrong!Passw0rd}"
+      ELECTROCO_API_VERSION: "${ELECTROCO_API_VERSION:-1}"
+      ELECTROCO_SIGNING_SECRET: "${ELECTROCO_SIGNING_SECRET:-local-demo-secret}"
+      PROMOTION_BILLER: "${PROMOTION_BILLER:-}"
+      PROMOTION_START: "${PROMOTION_START:-2000-01-01}"
+      PROMOTION_END: "${PROMOTION_END:-2000-01-01}"
+      PAYLINK_EVENTS_BROKER_ENABLED: "true"
+      PAYLINK_NOTIFICATIONS_SMS_DOWN: "false"
+      STAFF_API_KEY: "${STAFF_API_KEY:-local-staff-key}"
+      CALLBACK_SECRET: "${CALLBACK_SECRET:-local-callback-secret}"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: "${RABBITMQ_USER:-paylink}"
+      SPRING_RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD:-PayLinkRabbit!2026}"
       SPRING_DATASOURCE_URL: "jdbc:sqlserver://db:1433;databaseName=PayLinkDB;encrypt=true;trustServerCertificate=true"
       SPRING_DATASOURCE_USERNAME: "sa"
     depends_on:
       db-init:
         condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      electroco:
+        condition: service_started
+      aquaco:
+        condition: service_started
+      topupnet:
+        condition: service_started
     restart: on-failure
 
 volumes:
