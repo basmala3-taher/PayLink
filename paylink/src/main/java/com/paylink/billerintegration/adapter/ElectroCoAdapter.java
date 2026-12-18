@@ -1,5 +1,5 @@
 package com.paylink.billerintegration.adapter;
-import com.paylink.payment.application.port.out.*; import org.springframework.beans.factory.annotation.Value; import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty; import org.springframework.http.MediaType; import org.springframework.stereotype.Component; import org.springframework.web.client.RestClient; import java.util.Map;
+import com.paylink.payment.application.port.out.*; import org.springframework.beans.factory.annotation.Value;  import org.springframework.http.MediaType; import org.springframework.web.client.RestClient; import java.util.Map;
 public class ElectroCoAdapter implements BillerAdapter {
  protected final RestClient client; protected final String baseUrl;
  public ElectroCoAdapter(RestClient.Builder builder,@Value("${paylink.billers.electroco-url:http://electroco:8091}") String baseUrl){this.client=builder.build();this.baseUrl=baseUrl;}
