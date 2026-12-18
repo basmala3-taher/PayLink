@@ -62,7 +62,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          
       - name: Deploy with automatic last-known-good rollback
+        shell: bash
         env:
           PAYLINK_IMAGE_TAG: ${{ github.sha }}
         run: bash scripts/deploy-local.sh
