@@ -64,8 +64,7 @@ jobs:
           cache: maven
           
       - name: Deploy with automatic last-known-good rollback
-        shell: powershell
+        shell: cmd
         env:
           PAYLINK_IMAGE_TAG: ${{ github.sha }}
-        run: |
-          & "C:\Program Files\Git\bin\bash.exe" scripts/deploy-local.sh
+        run: '"C:\Program Files\Git\bin\bash.exe" scripts/deploy-local.sh'
