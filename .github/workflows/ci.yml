@@ -64,7 +64,7 @@ jobs:
           cache: maven
           
       - name: Deploy with automatic last-known-good rollback
-        shell: pwsh
+        shell: powershell
         env:
           PAYLINK_IMAGE_TAG: ${{ github.sha }}
         run: |
