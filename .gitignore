@@ -14,3 +14,7 @@ runlog.txt
 test-results/
 .idea/
 .vscode/
+
+node_modules/
+__pycache__/
+.venv/
