@@ -1,0 +1,218 @@
+openapi: 3.0.3
+info:
+  title: PayLink API
+  version: 1.0.0
+  description: |
+    PayLink wallet and bill-payment backend API.
+
+    Staff endpoints (/api/admin/**, /api/reconciliation/**, biller catalogue changes,
+    account block and verify, payment history) require header X-Api-Key.
+    POST /api/v1/payments/{reference}/callback requires header X-Callback-Secret.
+    Both are configured through STAFF_API_KEY and CALLBACK_SECRET.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/accounts:
+    post:
+      summary: Register customer and create a basic wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [name, phone], properties: {name: {type: string}, phone: {type: string}}}
+      responses: {'201': {description: Customer registered}}
+  /api/accounts/{id}:
+    get:
+      summary: Get customer account
+      parameters: [{in: path, name: id, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Account}}
+  /api/accounts/{id}/block:
+    patch:
+      summary: Block or unblock a customer account (support)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [blocked]
+              properties:
+                blocked: { type: boolean }
+                reason: { type: string }
+      responses:
+        '200': { description: Updated account status }
+        '400': { description: Invalid request }
+        '404': { description: Customer not found }
+  /api/accounts/{id}/verify:
+    post:
+      summary: Upgrade account to verified
+      parameters: [{in: path, name: id, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Verified account}}
+  /api/wallets/{customerId}/balance:
+    get:
+      summary: Get available and held wallet balances
+      parameters: [{in: path, name: customerId, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Wallet balance}}
+  /api/wallets/{customerId}/ledger:
+    get:
+      summary: Get wallet ledger history
+      parameters: [{in: path, name: customerId, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Ledger entries}}
+  /api/wallets/{customerId}/top-ups:
+    post:
+      summary: Top up wallet
+      parameters: [{in: path, name: customerId, required: true, schema: {type: integer, format: int64}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [amount, reference], properties: {amount: {type: number}, reference: {type: string}}}
+      responses: {'201': {description: Top-up recorded}}
+  /api/billers:
+    get: {summary: List active billers, responses: {'200': {description: Biller list}}}
+    post: {summary: Create biller, responses: {'201': {description: Biller created}}}
+  /api/billers/{id}:
+    get:
+      summary: Get biller
+      parameters: [{in: path, name: id, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Biller}}
+    put:
+      summary: Update biller
+      parameters: [{in: path, name: id, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Biller updated}}
+  /api/billers/{id}/active:
+    patch:
+      summary: Enable or disable biller
+      parameters: [{in: path, name: id, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Biller status updated}}
+  /api/billers/{id}/services:
+    get:
+      summary: List biller services
+      parameters: [{in: path, name: id, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Service list}}
+    post:
+      summary: Create biller service
+      parameters: [{in: path, name: id, required: true, schema: {type: integer, format: int64}}]
+      responses: {'201': {description: Service created}}
+  /api/billers/services/{serviceId}:
+    get:
+      summary: Get service definition and required input fields
+      parameters: [{in: path, name: serviceId, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Service}}
+    put:
+      summary: Update a service
+      parameters: [{in: path, name: serviceId, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Service updated}}
+  /api/billers/services/{serviceId}/active:
+    patch:
+      summary: Enable or disable a service
+      parameters: [{in: path, name: serviceId, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Service status updated}}
+  /api/v1/payments:
+    post:
+      summary: Initiate a payment using the customer's stored verification level
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerId, serviceId, channel, billerCode, serviceCode, amount]
+              properties:
+                customerId: { type: integer, format: int64 }
+                agentId: { type: integer, format: int64, nullable: true }
+                serviceId: { type: integer, format: int64 }
+                channel: { type: string }
+                billerCode: { type: string }
+                serviceCode: { type: string }
+                amount: { type: number, format: decimal }
+      responses:
+        '202': { description: Payment accepted or processing }
+        '400': { description: Payment rejected by validation or limits }
+        '409': { description: Idempotency conflict or blocked account }
+  /api/v1/payments/{reference}:
+    get:
+      summary: Get payment status
+      parameters: [{in: path, name: reference, required: true, schema: {type: string}}]
+      responses: {'200': {description: Payment status}}
+  /api/v1/payments/{reference}/history:
+    get:
+      summary: Get payment status history
+      parameters: [{in: path, name: reference, required: true, schema: {type: string}}]
+      responses: {'200': {description: Payment history}}
+  /api/v1/payments/{reference}/callback:
+    post:
+      summary: Receive biller callback
+      parameters: [{in: path, name: reference, required: true, schema: {type: string}}]
+      responses: {'200': {description: Callback processed}}
+  /api/reconciliation/settlements:
+    post: {summary: Upload biller settlement CSV, responses: {'200': {description: Reconciliation result}}}
+  /api/reconciliation/{reportId}/discrepancies:
+    get:
+      summary: List reconciliation discrepancies
+      parameters: [{in: path, name: reportId, required: true, schema: {type: integer, format: int64}}]
+      responses: {'200': {description: Discrepancies}}
+
+  /api/bill-inquiries:
+    post:
+      summary: Inquire a bill before payment and return amount, fee and total
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerId, serviceId, billerCode, serviceCode, customerInput]
+              properties:
+                customerId: { type: integer, format: int64 }
+                serviceId: { type: integer, format: int64 }
+                billerCode: { type: string, example: ELECTROCO }
+                serviceCode: { type: string, example: ELECTRICITY }
+                customerInput: { type: string, example: METER-10001 }
+      responses:
+        '200':
+          description: Bill inquiry quote
+        '400':
+          description: Invalid biller, service or bill amount
+
+  /api/admin/settings:
+    get:
+      summary: Read an allowed runtime fee or limit setting
+      parameters:
+        - in: query
+          name: key
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Current setting value }
+  /api/admin/settings/{key}:
+    put:
+      summary: Update a fee or limit setting without redeploying
+      parameters:
+        - in: path
+          name: key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value, performedBy]
+              properties:
+                value: { type: string }
+                performedBy: { type: string }
+      responses:
+        '200': { description: Setting updated and audit logged }
+        '400': { description: Unsupported or invalid setting }
