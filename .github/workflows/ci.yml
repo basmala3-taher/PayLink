@@ -61,8 +61,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-          
+                    
       - name: Deploy with automatic last-known-good rollback
         shell: cmd
         env:
